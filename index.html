@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nalhati UCO Bank Aadhaar Kendra — Appointment & Queue System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Bengali"', '"Inter"', 'system-ui', 'sans-serif'],
+            inter: ['"Inter"', 'system-ui', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+              950: '#172554'
+            },
+            saffron: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Print styling for clean token slip output */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-slip-area,
+      #printable-slip-area * {
+        visibility: visible;
+      }
+      #printable-slip-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        max-width: 100%;
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        padding: 20px !important;
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased selection:bg-brand-100 selection:text-brand-900">
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-700 to-brand-900 text-white flex items-center justify-center font-inter font-extrabold text-xs tracking-tight shadow-sm shrink-0">
+          UCO
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-inter font-bold text-base sm:text-lg text-slate-900 truncate">Nalhati UCO Bank Aadhaar Kendra</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-saffron-100 text-saffron-700 border border-saffron-200">
+              Aadhaar Seva
+            </span>
+          </div>
+          <p id="header-subtitle" class="text-xs text-slate-500 truncate">
+            নলহাটি ইউকো ব্যাংক আধার কেন্দ্র, বীরভূম • বাংলা ও ইংরেজি সাপোর্ট
+          </p>
+        </div>
+      </div>
+
+      <!-- View Switcher & Language Toggle -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <nav class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200" aria-label="Primary Navigation">
+          <button
+            type="button"
+            id="nav-book-btn"
+            onclick="switchView('booking')"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer bg-brand-700 text-white shadow-xs"
+          >
+            অ্যাপয়েন্টমেন্ট বুকিং
+          </button>
+          <button
+            type="button"
+            id="nav-queue-btn"
+            onclick="switchView('queue')"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 transition cursor-pointer"
+          >
+            অপারেটর কিউ
+          </button>
+        </nav>
+
+        <button
+          type="button"
+          id="lang-toggle-btn"
+          onclick="toggleLanguage()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white hover:bg-slate-50 text-brand-800 border border-slate-300 shadow-2xs transition cursor-pointer"
+          title="Switch Language / ভাষা পরিবর্তন করুন"
+        >
+          <span class="font-inter">BN / EN</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- Centre Operating Hours & Lunch Break Banner -->
+    <section class="mb-6 rounded-2xl bg-gradient-to-r from-brand-900 via-brand-800 to-brand-950 text-white p-4 sm:p-6 shadow-md">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <span id="hero-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-white/15 text-amber-200 border border-white/15 mb-2">
+            অফিসিয়াল আধার অ্যাপয়েন্টমেন্ট ও টোকেন ডেস্ক
+          </span>
+          <h1 id="hero-title" class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight">
+            Nalhati UCO Bank Aadhaar Kendra — আধার বুকিং সিস্টেম
+          </h1>
+          <p id="hero-subtitle" class="text-xs sm:text-sm text-brand-100 mt-1 max-w-2xl">
+            নলহাটি ইউকো ব্যাংক (নলহাটি, বীরভূম, পশ্চিমবঙ্গ) আধার কেন্দ্রে নতুন এনরোলমেন্ট, মোবাইল/ঠিকানা আপডেট বা বায়োমেট্রিক স্লট বুক করুন ও প্রিন্টযোগ্য টোকেন স্লিপ নিন।
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
+          <div class="rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5">
+            <p id="hours-label" class="text-[11px] uppercase tracking-wider text-brand-200 font-semibold">কাজের সময়</p>
+            <p id="hours-value" class="font-inter text-sm sm:text-base font-bold text-white mt-0.5">
+              10:00 AM – 4:00 PM
+            </p>
+            <p id="hours-bn" class="text-xs text-amber-200 font-medium">সকাল ১০:০০টা – বিকেল ৪:০০টা</p>
+          </div>
+          <div class="rounded-xl bg-amber-500/20 border border-amber-300/40 px-3.5 py-2.5">
+            <p id="lunch-label" class="text-[11px] uppercase tracking-wider text-amber-200 font-semibold">লাঞ্চ ব্রেক (বন্ধ)</p>
+            <p id="lunch-value" class="font-inter text-sm sm:text-base font-bold text-amber-100 mt-0.5">
+              2:00 PM – 2:30 PM
+            </p>
+            <p id="lunch-bn" class="text-xs text-amber-200 font-medium">দুপুর ২:০০টা – ২:৩০টা</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: APPOINTMENT BOOKING & TOKEN SLIP -->
+    <section id="booking-view" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Booking Form Column -->
+      <div class="lg:col-span-7 rounded-2xl bg-white border border-slate-200 shadow-xs p-5 sm:p-6">
+        <div class="border-b border-slate-100 pb-4 mb-5">
+          <h2 id="form-heading" class="text-lg sm:text-xl font-bold text-slate-900">
+            আধার অ্যাপয়েন্টমেন্ট বুক করুন
+          </h2>
+          <p id="form-subheading" class="text-xs sm:text-sm text-slate-500 mt-1">
+            গ্রাহকের সঠিক তথ্য দিন, তারিখ নির্বাচন করুন এবং ৩০ মিনিটের উপলব্ধ স্লট বেছে নিন।
+          </p>
+        </div>
+
+        <form id="booking-form" onsubmit="handleBookingSubmit(event)" class="space-y-4" novalidate>
+          <!-- Customer Name & Mobile -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="customer-name" id="lbl-name" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                গ্রাহকের পুরো নাম <span class="text-red-600">*</span>
+              </label>
+              <input
+                type="text"
+                id="customer-name"
+                required
+                placeholder="পুরো নাম লিখুন"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+              />
+              <p id="err-name" class="hidden mt-1 text-xs text-red-600 font-medium"></p>
+            </div>
+
+            <div>
+              <label for="customer-phone" id="lbl-phone" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                মোবাইল নম্বর <span class="text-red-600">*</span>
+              </label>
+              <input
+                type="tel"
+                id="customer-phone"
+                inputmode="numeric"
+                maxlength="10"
+                required
+                placeholder="98XXXXXXXX"
+                oninput="handlePhoneInput(event)"
+                class="w-full font-inter rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+              />
+              <p id="err-phone" class="hidden mt-1 text-xs text-red-600 font-medium"></p>
+            </div>
+          </div>
+
+          <!-- 12-Digit Customer Aadhaar Number -->
+          <div>
+            <label for="customer-aadhaar" id="lbl-aadhaar" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              গ্রাহকের আধার নম্বর <span class="text-red-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="customer-aadhaar"
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="14"
+              required
+              placeholder="XXXX XXXX XXXX"
+              oninput="handleAadhaarInput(event)"
+              class="w-full font-inter tracking-widest rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+            />
+            <p id="hint-aadhaar" class="mt-1 text-xs text-slate-500">
+              ১২ সংখ্যার আধার নম্বর দিন (যেমন: ১২৩৪ ৫৬৭৮ ৯০১২)
+            </p>
+            <p id="err-aadhaar" class="hidden mt-1 text-xs text-red-600 font-medium"></p>
+          </div>
+
+          <!-- Service Type & Appointment Date -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="service-select" id="lbl-service" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                প্রয়োজনীয় আধার সেবা <span class="text-red-600">*</span>
+              </label>
+              <select
+                id="service-select"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+              >
+                <option value="new_enrolment">নতুন আধার এনরোলমেন্ট (New Aadhaar Enrolment)</option>
+                <option value="mobile_update">মোবাইল নম্বর আপডেট (Mobile Number Update)</option>
+                <option value="address_update">ঠিকানা পরিবর্তন / আপডেট (Address Update)</option>
+                <option value="biometric_update">বায়োমেট্রিক আপডেট — আঙুলের ছাপ / ছবি / আইরিস (Biometric Update)</option>
+                <option value="name_dob_update">নাম বা জন্মতারিখ সংশোধন (Name / DOB Correction)</option>
+                <option value="aadhaar_download_print">ই-আধার ডাউনলোড ও PVC কার্ড প্রিন্ট (e-Aadhaar & PVC Print)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="appointment-date" id="lbl-date" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                বুকিংয়ের তারিখ <span class="text-red-600">*</span>
+              </label>
+              <input
+                type="date"
+                id="appointment-date"
+                required
+                onchange="handleBookingDateChange()"
+                class="w-full font-inter rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+              />
+              <p id="err-date" class="hidden mt-1 text-xs text-red-600 font-medium"></p>
+            </div>
+          </div>
+
+          <!-- 30-Minute Time Slots Selection (10:00 AM - 4:00 PM with 2:00 PM - 2:30 PM Lunch Break) -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <label id="lbl-slot" class="block text-sm font-semibold text-slate-800">
+                সময়ের স্লট নির্বাচন করুন (৩০ মিনিট) <span class="text-red-600">*</span>
+              </label>
+              <span id="slot-capacity-hint" class="text-xs text-slate-500 font-inter">
+                প্রতি স্লটে সর্বোচ্চ ৪টি বুকিং • 10:00 AM – 4:00 PM
+              </span>
+            </div>
+
+            <!-- Slot Status Legend -->
+            <div class="flex flex-wrap items-center gap-3 text-xs mb-3">
+              <span class="inline-flex items-center gap-1.5 text-slate-700">
+                <span class="w-3 h-3 rounded-xs bg-emerald-100 border border-emerald-400"></span>
+                <span id="legend-available">উপলব্ধ</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-amber-800">
+                <span class="w-3 h-3 rounded-xs bg-amber-100 border border-amber-400"></span>
+                <span id="legend-lunch">লাঞ্চ ব্রেক (২:০০–২:৩০ PM)</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-rose-700">
+                <span class="w-3 h-3 rounded-xs bg-rose-100 border border-rose-300"></span>
+                <span id="legend-full">পূর্ণ</span>
+              </span>
+            </div>
+
+            <div id="time-slots-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+              <!-- Populated dynamically via JS -->
+            </div>
+            <p id="err-slot" class="hidden mt-1.5 text-xs text-red-600 font-medium"></p>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="pt-2">
+            <button
+              type="submit"
+              id="btn-submit-booking"
+              class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 hover:bg-brand-800 active:bg-brand-900 text-white font-bold text-sm sm:text-base py-3 px-5 shadow-sm transition cursor-pointer"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span id="btn-submit-label">বুকিং নিশ্চিত করুন ও টোকেন তৈরি করুন</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Printable / Downloadable Token Slip Column -->
+      <div class="lg:col-span-5 rounded-2xl bg-white border border-slate-200 shadow-xs p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-4 mb-4">
+          <div>
+            <h2 id="slip-heading" class="text-lg font-bold text-slate-900">অ্যাপয়েন্টমেন্ট টোকেন স্লিপ</h2>
+            <p id="slip-subheading" class="text-xs text-slate-500 mt-0.5">
+              Nalhati UCO Bank Aadhaar Kendra-এ আসার সময় এই স্লিপটি সংরক্ষণ বা প্রিন্ট করুন
+            </p>
+          </div>
+        </div>
+
+        <div id="printable-slip-area">
+          <div id="slip-empty-state" class="rounded-xl border border-dashed border-slate-300 bg-slate-50/80 p-8 text-center">
+            <div class="w-12 h-12 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center mx-auto mb-3 font-inter font-bold">
+              ID
+            </div>
+            <p id="slip-empty-text" class="text-sm text-slate-600">
+              বুকিং ফর্ম পূরণ করলে আপনার আধার অ্যাপয়েন্টমেন্ট টোকেন স্লিপ এখানে তৈরি হবে।
+            </p>
+          </div>
+
+          <div id="slip-content" class="hidden rounded-xl border-2 border-brand-200 bg-gradient-to-b from-brand-50/40 to-white p-4 sm:p-5">
+            <!-- Rendered dynamically via JS -->
+          </div>
+        </div>
+
+        <!-- Slip Actions -->
+        <div id="slip-actions" class="hidden no-print mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button
+            type="button"
+            onclick="window.print()"
+            class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-semibold text-xs sm:text-sm py-2.5 px-3 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span id="btn-print-slip">প্রিন্ট স্লিপ</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="downloadTokenSlip()"
+            class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm py-2.5 px-3 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span id="btn-download-slip">ডাউনলোড স্লিপ</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="copySlipText()"
+            class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs sm:text-sm py-2.5 px-3 border border-slate-300 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span id="btn-copy-slip">কপি করুন</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: OPERATOR QUEUE DASHBOARD (PIN 9893) -->
+    <section id="queue-view" class="hidden">
+      <div class="rounded-2xl bg-white border border-slate-200 shadow-xs p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+          <div>
+            <h2 id="queue-heading" class="text-lg sm:text-xl font-bold text-slate-900">
+              অপারেটর কিউ ড্যাশবোর্ড
+            </h2>
+            <p id="queue-subheading" class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              দৈনিক টোকেন পরিচালনা, স্ট্যাটাস পরিবর্তন, গ্রাহকের রেকর্ড এডিট ও CSV এক্সপোর্ট করুন।
+            </p>
+          </div>
+          <button
+            type="button"
+            id="btn-lock-queue"
+            onclick="lockQueueView()"
+            class="hidden inline-flex items-center gap-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold px-3.5 py-2 border border-slate-300 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span id="btn-lock-label">লক করুন</span>
+          </button>
+        </div>
+
+        <!-- Operator PIN Lock Screen -->
+        <div id="queue-pin-gate" class="max-w-md mx-auto my-6 rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-brand-700 text-white flex items-center justify-center mx-auto mb-3 shadow-xs">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <h3 id="pin-heading" class="text-lg font-bold text-slate-900">অপারেটর লগইন প্রয়োজন</h3>
+          <p id="pin-subheading" class="text-xs sm:text-sm text-slate-600 mt-1">
+            লাইভ গ্রাহক কিউ দেখতে ও পরিচালনা করতে ৪ সংখ্যার অপারেটর PIN দিন।
+          </p>
+
+          <form onsubmit="handlePinUnlock(event)" class="mt-4 space-y-3" novalidate>
+            <div>
+              <label for="operator-pin-input" id="lbl-pin" class="sr-only">Operator PIN</label>
+              <input
+                type="password"
+                id="operator-pin-input"
+                inputmode="numeric"
+                maxlength="4"
+                placeholder="9893"
+                class="w-full font-inter text-center text-xl font-bold tracking-[0.4em] rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+              />
+              <p id="err-pin" class="hidden mt-1.5 text-xs text-red-600 font-medium"></p>
+            </div>
+            <button
+              type="submit"
+              id="btn-unlock-queue"
+              class="w-full rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm py-2.5 px-4 shadow-xs transition cursor-pointer"
+            >
+              কিউ আনলক করুন
+            </button>
+          </form>
+          <p id="pin-hint" class="font-inter text-[11px] text-slate-400 mt-3">
+            Authorized Operator PIN: 9893
+          </p>
+        </div>
+
+        <!-- Unlocked Queue Workspace -->
+        <div id="queue-workspace" class="hidden space-y-5">
+          <!-- Summary Stats -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+              <p id="stat-total-lbl" class="text-xs font-semibold text-slate-500">মোট বুকিং</p>
+              <p id="stat-total-val" class="font-inter text-2xl font-extrabold text-slate-900 mt-1">0</p>
+            </div>
+            <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5">
+              <p id="stat-waiting-lbl" class="text-xs font-semibold text-amber-800">অপেক্ষারত</p>
+              <p id="stat-waiting-val" class="font-inter text-2xl font-extrabold text-amber-900 mt-1">0</p>
+            </div>
+            <div class="rounded-xl bg-brand-50/80 border border-brand-200 p-3.5">
+              <p id="stat-serving-lbl" class="text-xs font-semibold text-brand-800">সেবা চলছে</p>
+              <p id="stat-serving-val" class="font-inter text-2xl font-extrabold text-brand-900 mt-1">0</p>
+            </div>
+            <div class="rounded-xl bg-emerald-50/80 border border-emerald-200 p-3.5">
+              <p id="stat-completed-lbl" class="text-xs font-semibold text-emerald-800">সম্পন্ন</p>
+              <p id="stat-completed-val" class="font-inter text-2xl font-extrabold text-emerald-900 mt-1">0</p>
+            </div>
+          </div>
+
+          <!-- Filter & Action Bar -->
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
+              <div>
+                <label for="filter-date" id="filter-date-lbl" class="block text-xs font-semibold text-slate-700 mb-1">
+                  তারিখ অনুযায়ী ফিল্টার
+                </label>
+                <select
+                  id="filter-date"
+                  onchange="renderQueueTable()"
+                  class="w-full font-inter rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 outline-none focus:border-brand-600"
+                >
+                  <option value="ALL">All Dates</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="filter-status" id="filter-status-lbl" class="block text-xs font-semibold text-slate-700 mb-1">
+                  অবস্থা
+                </label>
+                <select
+                  id="filter-status"
+                  onchange="renderQueueTable()"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 outline-none focus:border-brand-600"
+                >
+                  <option value="ALL">সব অবস্থা (All)</option>
+                  <option value="Waiting">অপেক্ষারত (Waiting)</option>
+                  <option value="Serving">সেবা চলছে (In Progress)</option>
+                  <option value="Completed">সম্পন্ন (Completed)</option>
+                  <option value="Cancelled">বাতিল (Cancelled)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="queue-search" id="search-lbl" class="block text-xs font-semibold text-slate-700 mb-1">
+                  নাম / টোকেন / ফোন / আধার খুঁজুন
+                </label>
+                <input
+                  type="text"
+                  id="queue-search"
+                  oninput="renderQueueTable()"
+                  placeholder="টোকেন, নাম, ফোন, আধার..."
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 placeholder-slate-400 outline-none focus:border-brand-600"
+                />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onclick="exportBookingsCsv()"
+                class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 transition cursor-pointer"
+              >
+                <span id="btn-export-csv">CSV এক্সপোর্ট</span>
+              </button>
+              <button
+                type="button"
+                onclick="resetSampleData()"
+                class="inline-flex items-center gap-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-2 border border-slate-300 transition cursor-pointer"
+              >
+                <span id="btn-reset-demo">স্যাম্পল ডেটা</span>
+              </button>
+              <button
+                type="button"
+                onclick="clearAllBookings()"
+                class="inline-flex items-center gap-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold px-3 py-2 border border-rose-200 transition cursor-pointer"
+              >
+                <span id="btn-clear-all">সব মুছুন</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Queue Data Table -->
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+              <thead class="bg-slate-100/80 text-xs uppercase tracking-wider text-slate-600">
+                <tr>
+                  <th id="th-token" class="py-3 px-4 font-semibold">টোকেন ও আইডি</th>
+                  <th id="th-date-slot" class="py-3 px-4 font-semibold">তারিখ ও সময়</th>
+                  <th id="th-customer" class="py-3 px-4 font-semibold">গ্রাহক ও ফোন</th>
+                  <th id="th-aadhaar" class="py-3 px-4 font-semibold">আধার নম্বর</th>
+                  <th id="th-service" class="py-3 px-4 font-semibold">সেবা</th>
+                  <th id="th-status" class="py-3 px-4 font-semibold">অবস্থা</th>
+                  <th id="th-actions" class="py-3 px-4 font-semibold text-right">পদক্ষেপ</th>
+                </tr>
+              </thead>
+              <tbody id="queue-table-body" class="divide-y divide-slate-100 bg-white">
+                <!-- Populated dynamically via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Operator Edit Customer Record Modal -->
+  <div
+    id="edit-record-modal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="edit-modal-title"
+  >
+    <div class="w-full max-w-2xl rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden my-auto">
+      <div class="flex items-center justify-between px-5 py-4 bg-brand-900 text-white">
+        <div>
+          <p id="edit-modal-badge" class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+            অপারেটর রেকর্ড এডিট • PIN 9893
+          </p>
+          <h3 id="edit-modal-title" class="text-lg font-bold">গ্রাহকের বুকিং তথ্য সম্পাদনা করুন</h3>
+          <p id="edit-modal-token-meta" class="font-inter text-xs text-brand-100 mt-0.5"></p>
+        </div>
+        <button
+          type="button"
+          onclick="closeEditRecordModal()"
+          class="rounded-lg p-2 text-brand-100 hover:bg-white/10 hover:text-white transition cursor-pointer"
+          aria-label="Close modal"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="edit-record-form" onsubmit="handleSaveEditedRecord(event)" class="p-5 space-y-4 max-h-[80vh] overflow-y-auto" novalidate>
+        <input type="hidden" id="edit-booking-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="edit-customer-name" id="edit-lbl-name" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              গ্রাহকের পুরো নাম <span class="text-red-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="edit-customer-name"
+              required
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+            />
+            <p id="edit-err-name" class="hidden mt-1 text-xs text-red-600 font-medium"></p>
+          </div>
+
+          <div>
+            <label for="edit-customer-phone" id="edit-lbl-phone" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              মোবাইল নম্বর <span class="text-red-600">*</span>
+            </label>
+            <input
+              type="tel"
+              id="edit-customer-phone"
+              inputmode="numeric"
+              maxlength="10"
+              required
+              oninput="handlePhoneInput(event)"
+              class="w-full font-inter rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+            />
+            <p id="edit-err-phone" class="hidden mt-1 text-xs text-red-600 font-medium"></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="edit-customer-aadhaar" id="edit-lbl-aadhaar" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              গ্রাহকের আধার নম্বর <span class="text-red-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="edit-customer-aadhaar"
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="14"
+              required
+              oninput="handleEditAadhaarInput(event)"
+              class="w-full font-inter tracking-widest rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+            />
+            <p id="edit-err-aadhaar" class="hidden mt-1 text-xs text-red-600 font-medium"></p>
+          </div>
+
+          <div>
+            <label for="edit-service-select" id="edit-lbl-service" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              প্রয়োজনীয় আধার সেবা <span class="text-red-600">*</span>
+            </label>
+            <select
+              id="edit-service-select"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+            >
+              <option value="new_enrolment">নতুন আধার এনরোলমেন্ট (New Aadhaar Enrolment)</option>
+              <option value="mobile_update">মোবাইল নম্বর আপডেট (Mobile Number Update)</option>
+              <option value="address_update">ঠিকানা পরিবর্তন / আপডেট (Address Update)</option>
+              <option value="biometric_update">বায়োমেট্রিক আপডেট — আঙুলের ছাপ / ছবি / আইরিস (Biometric Update)</option>
+              <option value="name_dob_update">নাম বা জন্মতারিখ সংশোধন (Name / DOB Correction)</option>
+              <option value="aadhaar_download_print">ই-আধার ডাউনলোড ও PVC কার্ড প্রিন্ট (e-Aadhaar & PVC Print)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="edit-appointment-date" id="edit-lbl-date" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              বুকিংয়ের তারিখ <span class="text-red-600">*</span>
+            </label>
+            <input
+              type="date"
+              id="edit-appointment-date"
+              required
+              onchange="handleEditDateOrSlotChange()"
+              class="w-full font-inter rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+            />
+            <p id="edit-err-date" class="hidden mt-1 text-xs text-red-600 font-medium"></p>
+          </div>
+
+          <div>
+            <label for="edit-time-slot" id="edit-lbl-slot" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              সময়ের স্লট <span class="text-red-600">*</span>
+            </label>
+            <select
+              id="edit-time-slot"
+              onchange="handleEditDateOrSlotChange()"
+              class="w-full font-inter rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs sm:text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+            >
+              <!-- Populated dynamically via JS -->
+            </select>
+            <p id="edit-err-slot" class="hidden mt-1 text-xs text-red-600 font-medium"></p>
+          </div>
+
+          <div>
+            <label for="edit-status-select" id="edit-lbl-status" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              কিউ স্ট্যাটাস <span class="text-red-600">*</span>
+            </label>
+            <select
+              id="edit-status-select"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+            >
+              <option value="Waiting">অপেক্ষারত (Waiting)</option>
+              <option value="Serving">সেবা চলছে (In Progress)</option>
+              <option value="Completed">সম্পন্ন (Completed)</option>
+              <option value="Cancelled">বাতিল (Cancelled)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="edit-operator-notes" id="edit-lbl-notes" class="block text-sm font-semibold text-slate-800 mb-1.5">
+            অপারেটরের নোট / মন্তব্য
+          </label>
+          <textarea
+            id="edit-operator-notes"
+            rows="2"
+            placeholder="যেমন: ডকুমেন্ট যাচাই বাকি, ফিঙ্গারপ্রিন্ট হালকা, PVC অর্ডার করা হয়েছে..."
+            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition"
+          ></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2.5 pt-3 border-t border-slate-200">
+          <button
+            type="button"
+            id="btn-cancel-edit"
+            onclick="closeEditRecordModal()"
+            class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm px-4 py-2.5 transition cursor-pointer"
+          >
+            বাতিল
+          </button>
+          <button
+            type="submit"
+            id="btn-save-edit"
+            class="inline-flex items-center gap-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm px-5 py-2.5 shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span id="btn-save-edit-label">পরিবর্তন সংরক্ষণ করুন</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast-banner"
+    class="hidden no-print fixed bottom-5 right-5 z-50 max-w-sm rounded-xl bg-slate-900 text-white px-4 py-3 text-xs sm:text-sm font-medium shadow-xl border border-slate-700 flex items-center gap-2.5"
+    role="status"
+    aria-live="polite"
+  >
+    <span id="toast-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toast-message"></span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, OPERATING SCHEDULE (10:00 AM - 4:00 PM) & LUNCH (2:00 - 2:30)
+    // =========================================================================
+    const CENTRE_NAME = 'Nalhati UCO Bank Aadhaar Kendra';
+    const CENTRE_ADDRESS = 'Nalhati UCO Bank, Nalhati, Birbhum, West Bengal';
+    const STORAGE_KEY = 'nalhati_uco_bank_aadhaar_bookings_v1';
+    const OPERATOR_PIN = '9893';
+    const MAX_PER_SLOT = 4;
+
+    // 30-minute intervals from 10:00 AM to 4:00 PM with 2:00 PM - 2:30 PM Lunch Break
+    const TIME_SLOTS = [
+      { label: '10:00 AM - 10:30 AM', bn: '১০:০০ – ১০:৩০ AM', isLunch: false },
+      { label: '10:30 AM - 11:00 AM', bn: '১০:৩০ – ১১:০০ AM', isLunch: false },
+      { label: '11:00 AM - 11:30 AM', bn: '১১:০০ – ১১:৩০ AM', isLunch: false },
+      { label: '11:30 AM - 12:00 PM', bn: '১১:৩০ – ১২:০০ PM', isLunch: false },
+      { label: '12:00 PM - 12:30 PM', bn: '১২:০০ – ১২:৩০ PM', isLunch: false },
+      { label: '12:30 PM - 01:00 PM', bn: '১২:৩০ – ০১:০০ PM', isLunch: false },
+      { label: '01:00 PM - 01:30 PM', bn: '০১:০০ – ০১:৩০ PM', isLunch: false },
+      { label: '01:30 PM - 02:00 PM', bn: '০১:৩০ – ০২:০০ PM', isLunch: false },
+      { label: '02:00 PM - 02:30 PM', bn: '০২:০০ – ০২:৩০ PM', isLunch: true },
+      { label: '02:30 PM - 03:00 PM', bn: '০২:৩০ – ০৩:০০ PM', isLunch: false },
+      { label: '03:00 PM - 03:30 PM', bn: '০৩:০০ – ০৩:৩০ PM', isLunch: false },
+      { label: '03:30 PM - 04:00 PM', bn: '০৩:৩০ – ০৪:০০ PM', isLunch: false }
+    ];
+
+    const SERVICE_LABELS = {
+      new_enrolment: {
+        bn: 'নতুন আধার এনরোলমেন্ট',
+        en: 'New Aadhaar Enrolment'
+      },
+      mobile_update: {
+        bn: 'মোবাইল নম্বর আপডেট',
+        en: 'Mobile Number Update'
+      },
+      address_update: {
+        bn: 'ঠিকানা পরিবর্তন / আপডেট',
+        en: 'Address Update'
+      },
+      biometric_update: {
+        bn: 'বায়োমেট্রিক আপডেট',
+        en: 'Biometric Update'
+      },
+      name_dob_update: {
+        bn: 'নাম বা জন্মতারিখ সংশোধন',
+        en: 'Name / DOB Correction'
+      },
+      aadhaar_download_print: {
+        bn: 'ই-আধার ডাউনলোড ও PVC প্রিন্ট',
+        en: 'e-Aadhaar & PVC Print'
+      }
+    };
+
+    const TRANSLATIONS = {
+      bn: {
+        centreSub: 'নলহাটি ইউকো ব্যাংক, নলহাটি, বীরভূম, পশ্চিমবঙ্গ • বাংলা ও ইংরেজি সাপোর্ট',
+        navBook: 'অ্যাপয়েন্টমেন্ট বুকিং',
+        navQueue: 'অপারেটর কিউ',
+        heroBadge: 'অফিসিয়াল আধার অ্যাপয়েন্টমেন্ট ও টোকেন ডেস্ক',
+        heroTitle: 'Nalhati UCO Bank Aadhaar Kendra — আধার বুকিং সিস্টেম',
+        heroSubtitle: 'নলহাটি ইউকো ব্যাংক (নলহাটি, বীরভূম, পশ্চিমবঙ্গ) আধার কেন্দ্রে নতুন এনরোলমেন্ট, মোবাইল/ঠিকানা আপডেট বা বায়োমেট্রিক স্লট বুক করুন ও প্রিন্টযোগ্য টোকেন স্লিপ নিন।',
+        hoursLabel: 'কাজের সময়',
+        hoursValue: '10:00 AM – 4:00 PM',
+        hoursBn: 'সকাল ১০:০০টা – বিকেল ৪:০০টা',
+        lunchLabel: 'লাঞ্চ ব্রেক (বন্ধ)',
+        lunchValue: '2:00 PM – 2:30 PM',
+        lunchBn: 'দুপুর ২:০০টা – ২:৩০টা',
+        formHeading: 'আধার অ্যাপয়েন্টমেন্ট বুক করুন',
+        formSubheading: 'গ্রাহকের সঠিক তথ্য দিন, তারিখ নির্বাচন করুন এবং ৩০ মিনিটের উপলব্ধ স্লট বেছে নিন।',
+        lblName: 'গ্রাহকের পুরো নাম',
+        placeholderName: 'পুরো নাম লিখুন',
+        lblPhone: 'মোবাইল নম্বর',
+        placeholderPhone: '98XXXXXXXX',
+        lblAadhaar: 'গ্রাহকের আধার নম্বর',
+        placeholderAadhaar: 'XXXX XXXX XXXX',
+        hintAadhaar: '১২ সংখ্যার আধার নম্বর দিন (যেমন: ১২৩৪ ৫৬৭৮ ৯০১২)',
+        lblService: 'প্রয়োজনীয় আধার সেবা',
+        lblDate: 'বুকিংয়ের তারিখ',
+        lblSlot: 'সময়ের স্লট নির্বাচন করুন (৩০ মিনিট)',
+        slotHint: 'প্রতি স্লটে সর্বোচ্চ ৪টি বুকিং • 10:00 AM – 4:00 PM',
+        legendAvailable: 'উপলব্ধ',
+        legendLunch: 'লাঞ্চ ব্রেক (২:০০–২:৩০ PM)',
+        legendFull: 'পূর্ণ',
+        btnBook: 'বুকিং নিশ্চিত করুন ও টোকেন তৈরি করুন',
+        slipHeading: 'অ্যাপয়েন্টমেন্ট টোকেন স্লিপ',
+        slipSubheading: 'Nalhati UCO Bank Aadhaar Kendra-এ আসার সময় এই স্লিপটি সংরক্ষণ বা প্রিন্ট করুন',
+        slipEmpty: 'বুকিং ফর্ম পূরণ করলে আপনার আধার অ্যাপয়েন্টমেন্ট টোকেন স্লিপ এখানে তৈরি হবে।',
+        btnPrintSlip: 'প্রিন্ট স্লিপ',
+        btnDownloadSlip: 'ডাউনলোড স্লিপ',
+        btnCopySlip: 'কপি করুন',
+        queueHeading: 'অপারেটর কিউ ড্যাশবোর্ড',
+        queueSubheading: 'দৈনিক টোকেন পরিচালনা, স্ট্যাটাস পরিবর্তন, গ্রাহকের রেকর্ড এডিট ও CSV এক্সপোর্ট করুন।',
+        btnLockQueue: 'লক করুন',
+        pinHeading: 'অপারেটর লগইন প্রয়োজন',
+        pinSubheading: 'লাইভ গ্রাহক কিউ দেখতে ও পরিচালনা করতে ৪ সংখ্যার অপারেটর PIN দিন।',
+        lblPin: 'অপারেটর PIN',
+        btnUnlock: 'কিউ আনলক করুন',
+        pinHint: 'Authorized Operator PIN: 9893',
+        statTotal: 'মোট বুকিং',
+        statWaiting: 'অপেক্ষারত',
+        statServing: 'সেবা চলছে',
+        statCompleted: 'সম্পন্ন',
+        filterDateLbl: 'তারিখ অনুযায়ী ফিল্টার',
+        filterAllDates: 'সব তারিখ (All Dates)',
+        filterStatusLbl: 'অবস্থা',
+        filterAllStatus: 'সব অবস্থা (All)',
+        searchLbl: 'নাম / টোকেন / ফোন / আধার খুঁজুন',
+        searchPlaceholder: 'টোকেন, নাম, ফোন, আধার...',
+        btnExportCsv: 'CSV এক্সপোর্ট',
+        btnResetDemo: 'স্যাম্পল ডেটা',
+        btnClearAll: 'সব মুছুন',
+        thToken: 'টোকেন ও আইডি',
+        thDateSlot: 'তারিখ ও সময়',
+        thCustomer: 'গ্রাহক ও ফোন',
+        thAadhaar: 'আধার নম্বর',
+        thService: 'সেবা',
+        thStatus: 'অবস্থা',
+        thActions: 'পদক্ষেপ',
+        emptyQueue: 'বর্তমান ফিল্টারে কোনো বুকিং পাওয়া যায়নি।',
+        slipToken: 'টোকেন নম্বর',
+        slipBookingId: 'বুকিং আইডি',
+        slipCentre: 'কেন্দ্রের নাম',
+        slipCustomer: 'গ্রাহকের নাম',
+        slipPhone: 'মোবাইল নম্বর',
+        slipAadhaar: 'আধার নম্বর',
+        slipService: 'নির্বাচিত সেবা',
+        slipDate: 'অ্যাপয়েন্টমেন্ট তারিখ',
+        slipSlot: 'সময়ের স্লট',
+        slipStatus: 'বর্তমান অবস্থা',
+        slipNotes: 'অপারেটরের নোট',
+        slipNote: 'দ্রষ্টব্য: মূল নথিপত্র ও সক্রিয় মোবাইল সহ নির্ধারিত সময়ের ১০ মিনিট আগে Nalhati UCO Bank Aadhaar Kendra (নলহাটি, বীরভূম)-এ উপস্থিত থাকুন। দুপুর ২:০০টা – ২:৩০টা লাঞ্চ ব্রেক।',
+        showAadhaar: 'দেখান',
+        hideAadhaar: 'লুকান',
+        errName: 'অনুগ্রহ করে গ্রাহকের পুরো নাম লিখুন।',
+        errPhone: 'অনুগ্রহ করে ৬–৯ দিয়ে শুরু হওয়া সঠিক ১০ সংখ্যার মোবাইল নম্বর লিখুন।',
+        errAadhaar: 'অনুগ্রহ করে সঠিক ১২ সংখ্যার আধার নম্বর লিখুন (অবশ্যই ১২টি সংখ্যা হতে হবে)।',
+        errDate: 'অনুগ্রহ করে সঠিক অ্যাপয়েন্টমেন্ট তারিখ নির্বাচন করুন।',
+        errSlot: 'অনুগ্রহ করে একটি উপলব্ধ সময়ের স্লট নির্বাচন করুন (২:০০–২:৩০ PM লাঞ্চ ব্রেক বাদে)।',
+        errWrongPin: 'ভুল PIN। অপারেটর কিউ দেখতে সঠিক PIN 9893 দিন।',
+        toastBooked: 'বুকিং সফল হয়েছে! টোকেন তৈরি হয়েছে।',
+        toastStatusUpdated: 'কিউ স্ট্যাটাস আপডেট করা হয়েছে।',
+        toastDeleted: 'বুকিং রেকর্ড মুছে ফেলা হয়েছে।',
+        toastReset: 'স্যাম্পল ডেটা পুনরুদ্ধার করা হয়েছে।',
+        toastCleared: 'সব বুকিং রেকর্ড মুছে ফেলা হয়েছে।',
+        toastNoExport: 'এক্সপোর্ট করার মতো কোনো বুকিং নেই।',
+        toastExported: 'CSV ফাইল ডাউনলোড হয়েছে।',
+        toastSlipCopied: 'টোকেন স্লিপের বিবরণ কপি হয়েছে।',
+        toastRecordUpdated: 'গ্রাহকের রেকর্ড সফলভাবে আপডেট করা হয়েছে।',
+        toastRecordNotFound: 'নির্বাচিত বুকিং রেকর্ডটি খুঁজে পাওয়া যায়নি।',
+        errLunchSlot: '২:০০ PM – ২:৩০ PM লাঞ্চ ব্রেক চলাকালীন স্লট নির্বাচন করা যাবে না।',
+        errSlotFullEdit: 'নির্বাচিত তারিখ ও সময়ে স্লট পূর্ণ হয়ে গেছে। অন্য স্লট বেছে নিন।',
+        editModalBadge: 'অপারেটর রেকর্ড এডিট • PIN 9893',
+        editModalTitle: 'গ্রাহকের বুকিং তথ্য সম্পাদনা করুন',
+        editLblName: 'গ্রাহকের পুরো নাম',
+        editLblPhone: 'মোবাইল নম্বর',
+        editLblAadhaar: 'গ্রাহকের আধার নম্বর',
+        editLblService: 'প্রয়োজনীয় আধার সেবা',
+        editLblDate: 'বুকিংয়ের তারিখ',
+        editLblSlot: 'সময়ের স্লট',
+        editLblStatus: 'কিউ স্ট্যাটাস',
+        editLblNotes: 'অপারেটরের নোট / মন্তব্য',
+        editPlaceholderNotes: 'যেমন: ডকুমেন্ট যাচাই বাকি, ফিঙ্গারপ্রিন্ট হালকা, PVC অর্ডার করা হয়েছে...',
+        btnCancelEdit: 'বাতিল',
+        btnSaveEdit: 'পরিবর্তন সংরক্ষণ করুন',
+        btnEditRecord: 'এডিট',
+        lblNotesShort: 'নোট',
+        statusMap: {
+          Waiting: 'অপেক্ষারত (Waiting)',
+          Serving: 'সেবা চলছে (In Progress)',
+          Completed: 'সম্পন্ন (Completed)',
+          Cancelled: 'বাতিল (Cancelled)'
+        }
+      },
+      en: {
+        centreSub: 'Nalhati UCO Bank, Nalhati, Birbhum, West Bengal • Bengali & English Support',
+        navBook: 'Book Appointment',
+        navQueue: 'Operator Queue',
+        heroBadge: 'Official Aadhaar Appointment & Token Desk',
+        heroTitle: 'Nalhati UCO Bank Aadhaar Kendra — Appointment System',
+        heroSubtitle: 'Book your Aadhaar enrolment, mobile/address update, or biometric slot at Nalhati UCO Bank Aadhaar Kendra (Nalhati, Birbhum, West Bengal) and get an instant printable token slip.',
+        hoursLabel: 'Working Hours',
+        hoursValue: '10:00 AM – 4:00 PM',
+        hoursBn: 'সকাল ১০:০০টা – বিকেল ৪:০০টা',
+        lunchLabel: 'Lunch Break (Closed)',
+        lunchValue: '2:00 PM – 2:30 PM',
+        lunchBn: 'দুপুর ২:০০টা – ২:৩০টা',
+        formHeading: 'Book Aadhaar Appointment',
+        formSubheading: 'Fill in customer details, pick a date, and choose an available 30-minute time slot.',
+        lblName: 'Customer Full Name',
+        placeholderName: 'Enter full name',
+        lblPhone: 'Mobile Number',
+        placeholderPhone: '98XXXXXXXX',
+        lblAadhaar: 'Customer Aadhaar Number',
+        placeholderAadhaar: 'XXXX XXXX XXXX',
+        hintAadhaar: 'Enter 12-digit Aadhaar number (e.g., 1234 5678 9012)',
+        lblService: 'Required Aadhaar Service',
+        lblDate: 'Appointment Date',
+        lblSlot: 'Select Time Slot (30 Mins)',
+        slotHint: 'Max 4 bookings per slot • 10:00 AM – 4:00 PM',
+        legendAvailable: 'Available',
+        legendLunch: 'Lunch (2:00–2:30 PM)',
+        legendFull: 'Full',
+        btnBook: 'Confirm & Generate Token',
+        slipHeading: 'Appointment Token Slip',
+        slipSubheading: 'Save or print this token for Nalhati UCO Bank Aadhaar Kendra visit',
+        slipEmpty: 'Complete the booking form to generate your Aadhaar appointment token slip.',
+        btnPrintSlip: 'Print Token Slip',
+        btnDownloadSlip: 'Download Slip',
+        btnCopySlip: 'Copy Details',
+        queueHeading: 'Operator Queue Dashboard',
+        queueSubheading: 'Manage daily tokens, update status, edit customer records, and export CSV.',
+        btnLockQueue: 'Lock',
+        pinHeading: 'Operator Login Required',
+        pinSubheading: 'Enter the 4-digit operator PIN to view and manage the live customer queue.',
+        lblPin: 'Operator PIN',
+        btnUnlock: 'Unlock Queue',
+        pinHint: 'Authorized Operator PIN: 9893',
+        statTotal: 'Total Bookings',
+        statWaiting: 'Waiting',
+        statServing: 'In Progress',
+        statCompleted: 'Completed',
+        filterDateLbl: 'Filter by Date',
+        filterAllDates: 'All Dates',
+        filterStatusLbl: 'Status',
+        filterAllStatus: 'All Statuses',
+        searchLbl: 'Search Name / Token / Phone / Aadhaar',
+        searchPlaceholder: 'Search token, name, phone, Aadhaar...',
+        btnExportCsv: 'Export CSV',
+        btnResetDemo: 'Reset Sample Data',
+        btnClearAll: 'Clear All',
+        thToken: 'Token & ID',
+        thDateSlot: 'Date & Time Slot',
+        thCustomer: 'Customer & Phone',
+        thAadhaar: 'Aadhaar Number',
+        thService: 'Service',
+        thStatus: 'Status',
+        thActions: 'Actions',
+        emptyQueue: 'No bookings match the current filter.',
+        slipToken: 'Token Number',
+        slipBookingId: 'Booking ID',
+        slipCentre: 'Centre Name',
+        slipCustomer: 'Customer Name',
+        slipPhone: 'Mobile Number',
+        slipAadhaar: 'Aadhaar Number',
+        slipService: 'Selected Service',
+        slipDate: 'Appointment Date',
+        slipSlot: 'Time Slot',
+        slipStatus: 'Queue Status',
+        slipNotes: 'Operator Notes',
+        slipNote: 'Note: Please arrive 10 minutes before your slot at Nalhati UCO Bank Aadhaar Kendra (Nalhati, Birbhum, West Bengal) with original supporting documents and active mobile phone. Lunch break: 2:00 PM – 2:30 PM.',
+        showAadhaar: 'Show',
+        hideAadhaar: 'Hide',
+        errName: 'Please enter the customer full name.',
+        errPhone: 'Please enter a valid 10-digit mobile number starting with 6–9.',
+        errAadhaar: 'Please enter a valid 12-digit Aadhaar number (must be exactly 12 digits).',
+        errDate: 'Please select a valid appointment date.',
+        errSlot: 'Please select an available time slot (excluding 2:00 PM – 2:30 PM lunch break).',
+        errWrongPin: 'Incorrect PIN. Please enter PIN 9893 to access the operator queue.',
+        toastBooked: 'Appointment booked! Token generated.',
+        toastStatusUpdated: 'Queue status updated.',
+        toastDeleted: 'Booking record removed.',
+        toastReset: 'Sample queue data restored.',
+        toastCleared: 'All booking records cleared.',
+        toastNoExport: 'No bookings available to export.',
+        toastExported: 'CSV file downloaded.',
+        toastSlipCopied: 'Token slip details copied to clipboard.',
+        toastRecordUpdated: 'Customer record updated successfully.',
+        toastRecordNotFound: 'Selected booking record could not be found.',
+        errLunchSlot: 'Slots during the 2:00 PM – 2:30 PM lunch break cannot be selected.',
+        errSlotFullEdit: 'Selected date and time slot is full. Please choose another slot.',
+        editModalBadge: 'Operator Record Edit • PIN 9893',
+        editModalTitle: 'Edit Customer Booking Record',
+        editLblName: 'Customer Full Name',
+        editLblPhone: 'Mobile Number',
+        editLblAadhaar: 'Customer Aadhaar Number',
+        editLblService: 'Required Aadhaar Service',
+        editLblDate: 'Appointment Date',
+        editLblSlot: 'Time Slot',
+        editLblStatus: 'Queue Status',
+        editLblNotes: 'Operator Notes / Remarks',
+        editPlaceholderNotes: 'e.g., Document check pending, PVC ordered...',
+        btnCancelEdit: 'Cancel',
+        btnSaveEdit: 'Save Changes',
+        btnEditRecord: 'Edit',
+        lblNotesShort: 'Note',
+        statusMap: {
+          Waiting: 'Waiting',
+          Serving: 'In Progress',
+          Completed: 'Completed',
+          Cancelled: 'Cancelled'
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE & HELPERS
+    // =========================================================================
+    let currentLang = 'bn';
+    let currentView = 'booking';
+    let selectedSlotLabel = '';
+    let bookings = [];
+    let lastGeneratedBooking = null;
+    let isOperatorUnlocked = false;
+    let toastTimer = null;
+
+    // Tracks per-row Aadhaar reveal state on slip & queue rows
+    const revealedAadhaarIds = new Set();
+
+    function getTodayDateString() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function getMaxDateString() {
+      const future = new Date();
+      future.setDate(future.getDate() + 30);
+      const year = future.getFullYear();
+      const month = String(future.getMonth() + 1).padStart(2, '0');
+      const day = String(future.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizeAadhaarDigits(value) {
+      return String(value ?? '').replace(/\D/g, '').slice(0, 12);
+    }
+
+    function formatAadhaarGrouped(value) {
+      const digits = normalizeAadhaarDigits(value);
+      return digits.match(/.{1,4}/g)?.join(' ') || '';
+    }
+
+    function maskAadhaarNumber(value) {
+      const digits = normalizeAadhaarDigits(value);
+      if (digits.length !== 12) return digits || '—';
+      return `XXXX XXXX ${digits.slice(-4)}`;
+    }
+
+    function handlePhoneInput(event) {
+      event.target.value = String(event.target.value ?? '').replace(/\D/g, '').slice(0, 10);
+    }
+
+    function handleAadhaarInput(event) {
+      event.target.value = formatAadhaarGrouped(event.target.value);
+      const errEl = document.getElementById('err-aadhaar');
+      if (errEl && !errEl.classList.contains('hidden')) {
+        errEl.classList.add('hidden');
+      }
+    }
+
+    function handleEditAadhaarInput(event) {
+      event.target.value = formatAadhaarGrouped(event.target.value);
+      const errEl = document.getElementById('edit-err-aadhaar');
+      if (errEl && !errEl.classList.contains('hidden')) {
+        errEl.classList.add('hidden');
+      }
+    }
+
+    function getServiceLabel(serviceKey, lang = currentLang) {
+      const entry = SERVICE_LABELS[serviceKey];
+      if (!entry) return serviceKey;
+      return entry[lang] || entry.en;
+    }
+
+    function getStatusLabel(statusKey, lang = currentLang) {
+      const map = TRANSLATIONS[lang]?.statusMap || TRANSLATIONS.en.statusMap;
+      return map[statusKey] || statusKey;
+    }
+
+    function formatSlotForLang(slotLabel, lang = currentLang) {
+      const found = TIME_SLOTS.find(s => s.label === slotLabel);
+      if (!found) return slotLabel;
+      return lang === 'bn' ? `${found.bn} (${found.label})` : found.label;
+    }
+
+    function showToast(message, type = 'success') {
+      const banner = document.getElementById('toast-banner');
+      const dot = document.getElementById('toast-dot');
+      const msg = document.getElementById('toast-message');
+      if (!banner || !dot || !msg) return;
+
+      msg.textContent = message;
+      dot.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + (
+        type === 'error' ? 'bg-rose-400' :
+        type === 'info' ? 'bg-amber-300' :
+        'bg-emerald-400'
+      );
+
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 3. LOCALSTORAGE PERSISTENCE & SAMPLE DATA
+    // =========================================================================
+    function createSampleBookings() {
+      const todayStr = getTodayDateString();
+      return [
+        {
+          id: 'BK-261203-101',
+          tokenNo: 'AAR-001',
+          name: 'সুব্রত রায় (Subrata Roy)',
+          phone: '9830011223',
+          aadhaar: '458291047361',
+          service: 'mobile_update',
+          date: todayStr,
+          slot: '10:00 AM - 10:30 AM',
+          status: 'Completed',
+          notes: 'মোবাইল নম্বর আপডেট সম্পন্ন',
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: 'BK-261203-102',
+          tokenNo: 'AAR-002',
+          name: 'মৌমিতা দাস (Moumita Das)',
+          phone: '9830044556',
+          aadhaar: '739104826519',
+          service: 'address_update',
+          date: todayStr,
+          slot: '10:30 AM - 11:00 AM',
+          status: 'Serving',
+          notes: 'প্রমাণপত্র যাচাই চলছে',
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: 'BK-261203-103',
+          tokenNo: 'AAR-003',
+          name: 'অরিজিৎ ব্যানার্জি (Arijit Banerjee)',
+          phone: '9830077889',
+          aadhaar: '826419305742',
+          service: 'new_enrolment',
+          date: todayStr,
+          slot: '11:00 AM - 11:30 AM',
+          status: 'Waiting',
+          notes: '',
+          createdAt: new Date().toISOString()
+        }
+      ];
+    }
+
+    function loadBookingsFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          bookings = createSampleBookings();
+          saveBookingsToStorage();
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        bookings = Array.isArray(parsed) ? parsed : createSampleBookings();
+      } catch (err) {
+        bookings = createSampleBookings();
+      }
+    }
+
+    function saveBookingsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+      } catch (err) {
+        // Ignore storage quota errors gracefully
+      }
+    }
+
+    function getSlotBookingCount(dateStr, slotLabel, excludeBookingId = null) {
+      return bookings.filter(
+        b => b.date === dateStr && b.slot === slotLabel && b.status !== 'Cancelled' && b.id !== excludeBookingId
+      ).length;
+    }
+
+    function isSlotFull(dateStr, slotLabel, excludeBookingId = null) {
+      const slotObj = TIME_SLOTS.find(s => s.label === slotLabel);
+      if (!slotObj || slotObj.isLunch) return true;
+      return getSlotBookingCount(dateStr, slotLabel, excludeBookingId) >= MAX_PER_SLOT;
+    }
+
+    function generateNextTokenNumber(dateStr) {
+      const sameDate = bookings.filter(b => b.date === dateStr);
+      let maxNum = 0;
+      sameDate.forEach(b => {
+        const match = String(b.tokenNo || '').match(/(\d+)$/);
+        if (match) {
+          const num = parseInt(match[1], 10);
+          if (num > maxNum) maxNum = num;
+        }
+      });
+      return `AAR-${String(maxNum + 1).padStart(3, '0')}`;
+    }
+
+    function sortBookingsChronologically() {
+      bookings.sort((a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        const idxA = TIME_SLOTS.findIndex(s => s.label === a.slot);
+        const idxB = TIME_SLOTS.findIndex(s => s.label === b.slot);
+        if (idxA !== idxB) return (idxA === -1 ? 999 : idxA) - (idxB === -1 ? 999 : idxB);
+        return String(a.tokenNo).localeCompare(String(b.tokenNo));
+      });
+    }
+
+    // =========================================================================
+    // 4. TIME SLOT GRID, BOOKING SUBMISSION & TOKEN SLIP RENDERING
+    // =========================================================================
+    function renderTimeSlots() {
+      const grid = document.getElementById('time-slots-grid');
+      const dateVal = document.getElementById('appointment-date').value || getTodayDateString();
+      const t = TRANSLATIONS[currentLang];
+      if (!grid) return;
+
+      grid.innerHTML = TIME_SLOTS.map(slot => {
+        const displayTime = currentLang === 'bn' ? `${slot.bn} (${slot.label})` : slot.label;
+
+        if (slot.isLunch) {
+          return `
+            <button
+              type="button"
+              disabled
+              class="w-full text-left rounded-xl border border-amber-300 bg-amber-50/90 px-3 py-2.5 text-amber-900 opacity-90 cursor-not-allowed"
+            >
+              <div class="font-inter text-xs font-bold">${escapeHtml(slot.label)}</div>
+              <div class="text-[11px] font-semibold text-amber-700 mt-0.5">${escapeHtml(t.legendLunch)}</div>
+            </button>
+          `;
+        }
+
+        const count = getSlotBookingCount(dateVal, slot.label);
+        const full = count >= MAX_PER_SLOT;
+        const isSelected = selectedSlotLabel === slot.label && !full;
+
+        let classes = 'border-emerald-300 bg-emerald-50/60 hover:bg-emerald-100/70 text-slate-900';
+        let badgeText = `${MAX_PER_SLOT - count} ${t.legendAvailable}`;
+        let badgeClass = 'text-emerald-700';
+
+        if (full) {
+          classes = 'border-rose-200 bg-rose-50/80 text-rose-400 cursor-not-allowed';
+          badgeText = t.legendFull;
+          badgeClass = 'text-rose-600 font-semibold';
+        } else if (isSelected) {
+          classes = 'border-brand-700 bg-brand-700 text-white shadow-xs ring-2 ring-brand-600/25';
+          badgeClass = 'text-brand-100 font-semibold';
+        }
+
+        return `
+          <button
+            type="button"
+            ${full ? 'disabled' : `onclick="selectTimeSlot('${escapeHtml(slot.label)}')"`}
+            class="w-full text-left rounded-xl border px-3 py-2.5 transition cursor-pointer ${classes}"
+          >
+            <div class="font-inter text-xs font-bold truncate">${escapeHtml(slot.label)}</div>
+            <div class="flex items-center justify-between gap-1 text-[11px] mt-0.5 ${badgeClass}">
+              <span class="truncate">${currentLang === 'bn' ? escapeHtml(slot.bn) : escapeHtml(badgeText)}</span>
+              <span class="font-inter shrink-0">${full ? '' : `${count}/${MAX_PER_SLOT}`}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectTimeSlot(slotLabel) {
+      const dateVal = document.getElementById('appointment-date').value || getTodayDateString();
+      const slotObj = TIME_SLOTS.find(s => s.label === slotLabel);
+      if (!slotObj || slotObj.isLunch || isSlotFull(dateVal, slotLabel)) return;
+
+      selectedSlotLabel = slotLabel;
+      const errSlot = document.getElementById('err-slot');
+      if (errSlot) errSlot.classList.add('hidden');
+      renderTimeSlots();
+    }
+
+    function handleBookingDateChange() {
+      const dateVal = document.getElementById('appointment-date').value;
+      if (selectedSlotLabel && isSlotFull(dateVal, selectedSlotLabel)) {
+        selectedSlotLabel = '';
+      }
+      renderTimeSlots();
+    }
+
+    function handleBookingSubmit(event) {
+      event.preventDefault();
+      const t = TRANSLATIONS[currentLang];
+
+      const nameInput = document.getElementById('customer-name');
+      const phoneInput = document.getElementById('customer-phone');
+      const aadhaarInput = document.getElementById('customer-aadhaar');
+      const serviceSelect = document.getElementById('service-select');
+      const dateInput = document.getElementById('appointment-date');
+
+      const errName = document.getElementById('err-name');
+      const errPhone = document.getElementById('err-phone');
+      const errAadhaar = document.getElementById('err-aadhaar');
+      const errDate = document.getElementById('err-date');
+      const errSlot = document.getElementById('err-slot');
+
+      [errName, errPhone, errAadhaar, errDate, errSlot].forEach(el => {
+        el.classList.add('hidden');
+        el.textContent = '';
+      });
+
+      const nameVal = nameInput.value.trim();
+      const phoneVal = phoneInput.value.replace(/\D/g, '');
+      const aadhaarDigits = normalizeAadhaarDigits(aadhaarInput.value);
+      const dateVal = dateInput.value;
+
+      let isValid = true;
+
+      if (nameVal.length < 2) {
+        errName.textContent = t.errName;
+        errName.classList.remove('hidden');
+        isValid = false;
+      }
+
+      if (!/^[6-9]\d{9}$/.test(phoneVal)) {
+        errPhone.textContent = t.errPhone;
+        errPhone.classList.remove('hidden');
+        isValid = false;
+      }
+
+      if (!/^\d{12}$/.test(aadhaarDigits)) {
+        errAadhaar.textContent = t.errAadhaar;
+        errAadhaar.classList.remove('hidden');
+        isValid = false;
+      }
+
+      const minDate = getTodayDateString();
+      const maxDate = getMaxDateString();
+      if (!dateVal || dateVal < minDate || dateVal > maxDate) {
+        errDate.textContent = t.errDate;
+        errDate.classList.remove('hidden');
+        isValid = false;
+      }
+
+      const slotObj = TIME_SLOTS.find(s => s.label === selectedSlotLabel);
+      if (!slotObj || slotObj.isLunch || isSlotFull(dateVal, selectedSlotLabel)) {
+        errSlot.textContent = t.errSlot;
+        errSlot.classList.remove('hidden');
+        isValid = false;
+      }
+
+      if (!isValid) return;
+
+      const newBooking = {
+        id: `BK-${dateVal.replace(/-/g, '').slice(2)}-${String(Math.floor(100 + Math.random() * 900))}`,
+        tokenNo: generateNextTokenNumber(dateVal),
+        name: nameVal,
+        phone: phoneVal,
+        aadhaar: aadhaarDigits,
+        service: serviceSelect.value,
+        date: dateVal,
+        slot: selectedSlotLabel,
+        status: 'Waiting',
+        notes: '',
+        createdAt: new Date().toISOString()
+      };
+
+      bookings.push(newBooking);
+      sortBookingsChronologically();
+      saveBookingsToStorage();
+
+      lastGeneratedBooking = { ...newBooking };
+      renderTokenSlip(lastGeneratedBooking);
+
+      selectedSlotLabel = '';
+      nameInput.value = '';
+      phoneInput.value = '';
+      aadhaarInput.value = '';
+
+      renderTimeSlots();
+      populateDateFilterOptions();
+      renderQueueStats();
+      renderQueueTable();
+
+      showToast(t.toastBooked, 'success');
+    }
+
+    function toggleSlipAadhaarReveal(bookingId) {
+      if (!bookingId) return;
+      if (revealedAadhaarIds.has(`slip-${bookingId}`)) {
+        revealedAadhaarIds.delete(`slip-${bookingId}`);
+      } else {
+        revealedAadhaarIds.add(`slip-${bookingId}`);
+      }
+      if (lastGeneratedBooking && lastGeneratedBooking.id === bookingId) {
+        renderTokenSlip(lastGeneratedBooking);
+      }
+    }
+
+    function renderTokenSlip(booking) {
+      const emptyState = document.getElementById('slip-empty-state');
+      const slipContent = document.getElementById('slip-content');
+      const slipActions = document.getElementById('slip-actions');
+      const t = TRANSLATIONS[currentLang];
+
+      if (!booking) {
+        emptyState.classList.remove('hidden');
+        slipContent.classList.add('hidden');
+        slipActions.classList.add('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      slipContent.classList.remove('hidden');
+      slipActions.classList.remove('hidden');
+
+      const isRevealed = revealedAadhaarIds.has(`slip-${booking.id}`);
+      const aadhaarDisplay = isRevealed
+        ? formatAadhaarGrouped(booking.aadhaar)
+        : maskAadhaarNumber(booking.aadhaar);
+
+      slipContent.innerHTML = `
+        <div class="flex items-start justify-between gap-2 pb-3 border-b border-brand-200/80">
+          <div>
+            <p class="font-inter text-base font-extrabold text-brand-900">${escapeHtml(CENTRE_NAME)}</p>
+            <p class="font-inter text-[11px] text-slate-600 mt-0.5">${escapeHtml(CENTRE_ADDRESS)}</p>
+            <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(t.centreSub)}</p>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">${escapeHtml(t.slipToken)}</span>
+            <span class="font-inter text-xl font-extrabold text-saffron-600">${escapeHtml(booking.tokenNo)}</span>
+          </div>
+        </div>
+
+        <div class="mt-3 space-y-2 text-xs sm:text-sm">
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">${escapeHtml(t.slipBookingId)}:</span>
+            <span class="font-inter font-semibold text-slate-800">${escapeHtml(booking.id)}</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">${escapeHtml(t.slipCustomer)}:</span>
+            <span class="font-bold text-slate-900 text-right">${escapeHtml(booking.name)}</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">${escapeHtml(t.slipPhone)}:</span>
+            <span class="font-inter font-semibold text-slate-900">${escapeHtml(booking.phone)}</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-500">${escapeHtml(t.slipAadhaar)}:</span>
+            <div class="inline-flex items-center gap-2">
+              <span class="font-inter font-bold tracking-wider text-slate-900">${escapeHtml(aadhaarDisplay)}</span>
+              <button
+                type="button"
+                onclick="toggleSlipAadhaarReveal('${escapeHtml(booking.id)}')"
+                class="no-print text-[11px] font-semibold text-brand-700 hover:text-brand-900 underline cursor-pointer"
+              >
+                ${escapeHtml(isRevealed ? t.hideAadhaar : t.showAadhaar)}
+              </button>
+            </div>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">${escapeHtml(t.slipService)}:</span>
+            <span class="font-semibold text-slate-900 text-right">${escapeHtml(getServiceLabel(booking.service, currentLang))}</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">${escapeHtml(t.slipDate)}:</span>
+            <span class="font-inter font-semibold text-slate-900">${escapeHtml(booking.date)}</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">${escapeHtml(t.slipSlot)}:</span>
+            <span class="font-inter font-bold text-brand-800 text-right">${escapeHtml(booking.slot)}</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">${escapeHtml(t.slipStatus)}:</span>
+            <span class="font-semibold text-slate-900 text-right">${escapeHtml(getStatusLabel(booking.status, currentLang))}</span>
+          </div>
+          ${booking.notes ? `
+            <div class="flex justify-between gap-2">
+              <span class="text-slate-500">${escapeHtml(t.slipNotes)}:</span>
+              <span class="font-medium text-slate-800 text-right">${escapeHtml(booking.notes)}</span>
+            </div>
+          ` : ''}
+        </div>
+
+        <p class="mt-3 pt-3 border-t border-slate-200 text-[11px] text-slate-600 leading-relaxed">
+          ${escapeHtml(t.slipNote)}
+        </p>
+      `;
+    }
+
+    function buildPlainSlipText(b) {
+      return [
+        '========================================',
+        `   ${CENTRE_NAME.toUpperCase()}`,
+        `   ${CENTRE_ADDRESS}`,
+        '   Aadhaar Seva Appointment Token Slip',
+        '========================================',
+        `Token Number : ${b.tokenNo}`,
+        `Booking ID   : ${b.id}`,
+        `Customer Name: ${b.name}`,
+        `Mobile No.   : ${b.phone}`,
+        `Aadhaar No.  : ${maskAadhaarNumber(b.aadhaar)}`,
+        `Service      : ${getServiceLabel(b.service, 'en')}`,
+        `Date         : ${b.date}`,
+        `Time Slot    : ${b.slot}`,
+        `Status       : ${b.status}`,
+        ...(b.notes ? [`Notes        : ${b.notes}`] : []),
+        '----------------------------------------',
+        'Hours: 10:00 AM - 4:00 PM',
+        'Lunch Break: 2:00 PM - 2:30 PM',
+        '========================================'
+      ].join('\n');
+    }
+
+    function downloadTokenSlip() {
+      if (!lastGeneratedBooking) return;
+      const content = buildPlainSlipText(lastGeneratedBooking);
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `nalhati-uco-bank-bookings-${getTodayDateString()}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function copySlipText() {
+      if (!lastGeneratedBooking) return;
+      const t = TRANSLATIONS[currentLang];
+      const text = buildPlainSlipText(lastGeneratedBooking);
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(t.toastSlipCopied, 'success');
+      } catch (err) {
+        showToast(t.toastSlipCopied, 'info');
+      }
+      document.body.removeChild(temp);
+    }
+
+    // =========================================================================
+    // 5. OPERATOR QUEUE, RECORD EDITING & LOCALSTORAGE MANAGEMENT
+    // =========================================================================
+    function syncEditModalTranslations() {
+      const t = TRANSLATIONS[currentLang];
+      document.getElementById('edit-modal-badge').textContent = t.editModalBadge;
+      document.getElementById('edit-modal-title').textContent = t.editModalTitle;
+      document.getElementById('edit-lbl-name').innerHTML = `${escapeHtml(t.editLblName)} <span class="text-red-600">*</span>`;
+      document.getElementById('edit-lbl-phone').innerHTML = `${escapeHtml(t.editLblPhone)} <span class="text-red-600">*</span>`;
+      document.getElementById('edit-lbl-aadhaar').innerHTML = `${escapeHtml(t.editLblAadhaar)} <span class="text-red-600">*</span>`;
+      document.getElementById('edit-lbl-service').innerHTML = `${escapeHtml(t.editLblService)} <span class="text-red-600">*</span>`;
+      document.getElementById('edit-lbl-date').innerHTML = `${escapeHtml(t.editLblDate)} <span class="text-red-600">*</span>`;
+      document.getElementById('edit-lbl-slot').innerHTML = `${escapeHtml(t.editLblSlot)} <span class="text-red-600">*</span>`;
+      document.getElementById('edit-lbl-status').innerHTML = `${escapeHtml(t.editLblStatus)} <span class="text-red-600">*</span>`;
+      document.getElementById('edit-lbl-notes').textContent = t.editLblNotes;
+      document.getElementById('edit-operator-notes').placeholder = t.editPlaceholderNotes;
+      document.getElementById('btn-cancel-edit').textContent = t.btnCancelEdit;
+      document.getElementById('btn-save-edit-label').textContent = t.btnSaveEdit;
+
+      const statusSelect = document.getElementById('edit-status-select');
+      if (statusSelect) {
+        Array.from(statusSelect.options).forEach(opt => {
+          opt.textContent = t.statusMap[opt.value] || opt.value;
+        });
+      }
+    }
+
+    function populateEditSlotOptions(dateStr, selectedSlotLabel, bookingId) {
+      const t = TRANSLATIONS[currentLang];
+      const slotSelect = document.getElementById('edit-time-slot');
+      if (!slotSelect) return;
+
+      slotSelect.innerHTML = TIME_SLOTS.map(slot => {
+        const displayLabel = formatSlotForLang(slot.label, currentLang);
+        if (slot.isLunch) {
+          return `<option value="${escapeHtml(slot.label)}" disabled>${escapeHtml(displayLabel)} (${escapeHtml(t.legendLunch)})</option>`;
+        }
+        const count = getSlotBookingCount(dateStr, slot.label, bookingId);
+        const full = count >= MAX_PER_SLOT && slot.label !== selectedSlotLabel;
+        const suffix = full ? ` • ${t.legendFull}` : ` (${count}/${MAX_PER_SLOT})`;
+        const selectedAttr = slot.label === selectedSlotLabel ? 'selected' : '';
+        return `<option value="${escapeHtml(slot.label)}" ${full ? 'disabled' : ''} ${selectedAttr}>${escapeHtml(displayLabel)}${escapeHtml(suffix)}</option>`;
+      }).join('');
+    }
+
+    function handleEditDateOrSlotChange() {
+      const bookingId = document.getElementById('edit-booking-id').value;
+      const dateVal = document.getElementById('edit-appointment-date').value;
+      const slotSelect = document.getElementById('edit-time-slot');
+      const currentSlotVal = slotSelect.value;
+
+      populateEditSlotOptions(dateVal, currentSlotVal, bookingId);
+
+      ['edit-err-date', 'edit-err-slot'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
+    function openEditRecordModal(bookingId) {
+      const t = TRANSLATIONS[currentLang];
+      if (!isOperatorUnlocked) return;
+
+      const booking = bookings.find(b => b.id === bookingId);
+      if (!booking) {
+        showToast(t.toastRecordNotFound, 'error');
+        return;
+      }
+
+      syncEditModalTranslations();
+
+      document.getElementById('edit-booking-id').value = booking.id;
+      document.getElementById('edit-modal-token-meta').textContent =
+        `${t.slipToken}: ${booking.tokenNo} • ${t.slipBookingId}: ${booking.id}`;
+      document.getElementById('edit-customer-name').value = booking.name || '';
+      document.getElementById('edit-customer-phone').value = booking.phone || '';
+      document.getElementById('edit-customer-aadhaar').value = formatAadhaarGrouped(booking.aadhaar || '');
+      document.getElementById('edit-service-select').value = booking.service || 'new_enrolment';
+
+      const dateInput = document.getElementById('edit-appointment-date');
+      dateInput.min = getTodayDateString();
+      dateInput.max = getMaxDateString();
+      dateInput.value = booking.date || getTodayDateString();
+
+      populateEditSlotOptions(dateInput.value, booking.slot, booking.id);
+      document.getElementById('edit-status-select').value = booking.status || 'Waiting';
+      document.getElementById('edit-operator-notes').value = booking.notes || '';
+
+      ['edit-err-name', 'edit-err-phone', 'edit-err-aadhaar', 'edit-err-date', 'edit-err-slot'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.add('hidden');
+          el.textContent = '';
+        }
+      });
+
+      document.getElementById('edit-record-modal').classList.remove('hidden');
+    }
+
+    function closeEditRecordModal() {
+      const modal = document.getElementById('edit-record-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function handleSaveEditedRecord(event) {
+      event.preventDefault();
+      const t = TRANSLATIONS[currentLang];
+
+      const bookingId = document.getElementById('edit-booking-id').value;
+      const idx = bookings.findIndex(b => b.id === bookingId);
+      if (idx === -1) {
+        showToast(t.toastRecordNotFound, 'error');
+        closeEditRecordModal();
+        return;
+      }
+
+      const nameVal = document.getElementById('edit-customer-name').value.trim();
+      const phoneVal = document.getElementById('edit-customer-phone').value.replace(/\D/g, '');
+      const aadhaarDigits = normalizeAadhaarDigits(document.getElementById('edit-customer-aadhaar').value);
+      const serviceVal = document.getElementById('edit-service-select').value;
+      const dateVal = document.getElementById('edit-appointment-date').value;
+      const slotVal = document.getElementById('edit-time-slot').value;
+      const statusVal = document.getElementById('edit-status-select').value;
+      const notesVal = document.getElementById('edit-operator-notes').value.trim();
+
+      const errName = document.getElementById('edit-err-name');
+      const errPhone = document.getElementById('edit-err-phone');
+      const errAadhaar = document.getElementById('edit-err-aadhaar');
+      const errDate = document.getElementById('edit-err-date');
+      const errSlot = document.getElementById('edit-err-slot');
+
+      [errName, errPhone, errAadhaar, errDate, errSlot].forEach(el => {
+        el.classList.add('hidden');
+        el.textContent = '';
+      });
+
+      let isValid = true;
+      if (nameVal.length < 2) {
+        errName.textContent = t.errName;
+        errName.classList.remove('hidden');
+        isValid = false;
+      }
+
+      if (!/^[6-9]\d{9}$/.test(phoneVal)) {
+        errPhone.textContent = t.errPhone;
+        errPhone.classList.remove('hidden');
+        isValid = false;
+      }
+
+      if (!/^\d{12}$/.test(aadhaarDigits)) {
+        errAadhaar.textContent = t.errAadhaar;
+        errAadhaar.classList.remove('hidden');
+        isValid = false;
+      }
+
+      const minDate = getTodayDateString();
+      const maxDate = getMaxDateString();
+      if (!dateVal || dateVal < minDate || dateVal > maxDate) {
+        errDate.textContent = t.errDate;
+        errDate.classList.remove('hidden');
+        isValid = false;
+      }
+
+      const chosenSlotObj = TIME_SLOTS.find(s => s.label === slotVal);
+      if (!chosenSlotObj) {
+        errSlot.textContent = t.errSlot;
+        errSlot.classList.remove('hidden');
+        isValid = false;
+      } else if (chosenSlotObj.isLunch) {
+        errSlot.textContent = t.errLunchSlot;
+        errSlot.classList.remove('hidden');
+        isValid = false;
+      } else if (statusVal !== 'Cancelled' && getSlotBookingCount(dateVal, slotVal, bookingId) >= MAX_PER_SLOT) {
+        errSlot.textContent = t.errSlotFullEdit;
+        errSlot.classList.remove('hidden');
+        isValid = false;
+      }
+
+      if (!isValid) return;
+
+      const updatedRecord = {
+        ...bookings[idx],
+        name: nameVal,
+        phone: phoneVal,
+        aadhaar: aadhaarDigits,
+        service: serviceVal,
+        date: dateVal,
+        slot: slotVal,
+        status: statusVal,
+        notes: notesVal,
+        updatedAt: new Date().toISOString()
+      };
+
+      bookings[idx] = updatedRecord;
+      sortBookingsChronologically();
+      saveBookingsToStorage();
+
+      if (lastGeneratedBooking && lastGeneratedBooking.id === bookingId) {
+        lastGeneratedBooking = { ...updatedRecord };
+        renderTokenSlip(lastGeneratedBooking);
+      }
+
+      if (document.getElementById('appointment-date').value === dateVal) {
+        renderTimeSlots();
+      }
+
+      populateDateFilterOptions();
+      renderQueueStats();
+      renderQueueTable();
+      closeEditRecordModal();
+      showToast(t.toastRecordUpdated, 'success');
+    }
+
+    function handlePinUnlock(event) {
+      event.preventDefault();
+      const pinInput = document.getElementById('operator-pin-input');
+      const errPin = document.getElementById('err-pin');
+      const t = TRANSLATIONS[currentLang];
+
+      if (pinInput.value.trim() === OPERATOR_PIN) {
+        isOperatorUnlocked = true;
+        pinInput.value = '';
+        errPin.classList.add('hidden');
+        syncQueueAccessUI();
+        populateDateFilterOptions();
+        renderQueueStats();
+        renderQueueTable();
+      } else {
+        errPin.textContent = t.errWrongPin;
+        errPin.classList.remove('hidden');
+      }
+    }
+
+    function lockQueueView() {
+      isOperatorUnlocked = false;
+      closeEditRecordModal();
+      syncQueueAccessUI();
+    }
+
+    function syncQueueAccessUI() {
+      const gate = document.getElementById('queue-pin-gate');
+      const workspace = document.getElementById('queue-workspace');
+      const lockBtn = document.getElementById('btn-lock-queue');
+
+      if (isOperatorUnlocked) {
+        gate.classList.add('hidden');
+        workspace.classList.remove('hidden');
+        lockBtn.classList.remove('hidden');
+      } else {
+        gate.classList.remove('hidden');
+        workspace.classList.add('hidden');
+        lockBtn.classList.add('hidden');
+      }
+    }
+
+    function populateDateFilterOptions() {
+      const select = document.getElementById('filter-date');
+      if (!select) return;
+      const t = TRANSLATIONS[currentLang];
+      const prevVal = select.value || 'ALL';
+      const dates = Array.from(new Set(bookings.map(b => b.date))).sort();
+
+      select.innerHTML = `<option value="ALL">${escapeHtml(t.filterAllDates)}</option>` +
+        dates.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+
+      if (prevVal === 'ALL' || dates.includes(prevVal)) {
+        select.value = prevVal;
+      } else {
+        select.value = 'ALL';
+      }
+    }
+
+    function renderQueueStats() {
+      document.getElementById('stat-total-val').textContent = String(bookings.length);
+      document.getElementById('stat-waiting-val').textContent = String(bookings.filter(b => b.status === 'Waiting').length);
+      document.getElementById('stat-serving-val').textContent = String(bookings.filter(b => b.status === 'Serving').length);
+      document.getElementById('stat-completed-val').textContent = String(bookings.filter(b => b.status === 'Completed').length);
+    }
+
+    function toggleRowAadhaarReveal(bookingId) {
+      if (!bookingId) return;
+      if (revealedAadhaarIds.has(`row-${bookingId}`)) {
+        revealedAadhaarIds.delete(`row-${bookingId}`);
+      } else {
+        revealedAadhaarIds.add(`row-${bookingId}`);
+      }
+      renderQueueTable();
+    }
+
+    function renderQueueTable() {
+      const tbody = document.getElementById('queue-table-body');
+      if (!tbody || !isOperatorUnlocked) return;
+
+      const t = TRANSLATIONS[currentLang];
+      const dateFilter = document.getElementById('filter-date').value;
+      const statusFilter = document.getElementById('filter-status').value;
+      const searchQuery = document.getElementById('queue-search').value.trim().toLowerCase();
+
+      const filtered = bookings.filter(b => {
+        if (dateFilter !== 'ALL' && b.date !== dateFilter) return false;
+        if (statusFilter !== 'ALL' && b.status !== statusFilter) return false;
+        if (searchQuery) {
+          const aadhaarDigits = normalizeAadhaarDigits(b.aadhaar);
+          const haystack = [
+            b.tokenNo,
+            b.id,
+            b.name,
+            b.phone,
+            aadhaarDigits,
+            formatAadhaarGrouped(aadhaarDigits),
+            getServiceLabel(b.service, 'bn'),
+            getServiceLabel(b.service, 'en')
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(searchQuery)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-8 px-4 text-center text-sm text-slate-500">
+              ${escapeHtml(t.emptyQueue)}
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(b => {
+        const isRevealed = revealedAadhaarIds.has(`row-${b.id}`);
+        const aadhaarText = isRevealed
+          ? formatAadhaarGrouped(b.aadhaar)
+          : maskAadhaarNumber(b.aadhaar);
+
+        const badgeColor =
+          b.status === 'Completed' ? 'bg-emerald-100 text-emerald-800 border-emerald-200' :
+          b.status === 'Serving' ? 'bg-brand-100 text-brand-800 border-brand-200' :
+          b.status === 'Cancelled' ? 'bg-rose-100 text-rose-800 border-rose-200' :
+          'bg-amber-100 text-amber-800 border-amber-200';
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4 align-top">
+              <div class="font-inter font-extrabold text-brand-800">${escapeHtml(b.tokenNo)}</div>
+              <div class="font-inter text-[11px] text-slate-400">${escapeHtml(b.id)}</div>
+            </td>
+            <td class="py-3 px-4 align-top">
+              <div class="font-inter text-xs font-semibold text-slate-800">${escapeHtml(b.date)}</div>
+              <div class="font-inter text-xs text-slate-600 mt-0.5">${escapeHtml(b.slot)}</div>
+            </td>
+            <td class="py-3 px-4 align-top">
+              <div class="font-semibold text-slate-900">${escapeHtml(b.name)}</div>
+              <div class="font-inter text-xs text-slate-500">${escapeHtml(b.phone)}</div>
+              ${b.notes ? `<div class="mt-1 text-[11px] text-brand-800 bg-brand-50 border border-brand-100 rounded px-2 py-0.5 inline-block">${escapeHtml(t.lblNotesShort)}: ${escapeHtml(b.notes)}</div>` : ''}
+            </td>
+            <td class="py-3 px-4 align-top">
+              <div class="font-inter text-xs font-semibold tracking-wider text-slate-800">${escapeHtml(aadhaarText)}</div>
+              <button
+                type="button"
+                onclick="toggleRowAadhaarReveal('${escapeHtml(b.id)}')"
+                class="mt-0.5 text-[11px] font-semibold text-brand-700 hover:text-brand-900 underline cursor-pointer"
+              >
+                ${escapeHtml(isRevealed ? t.hideAadhaar : t.showAadhaar)}
+              </button>
+            </td>
+            <td class="py-3 px-4 align-top text-xs sm:text-sm text-slate-800">
+              ${escapeHtml(getServiceLabel(b.service, currentLang))}
+            </td>
+            <td class="py-3 px-4 align-top">
+              <select
+                aria-label="Status for ${escapeHtml(b.tokenNo)}"
+                onchange="updateBookingStatus('${escapeHtml(b.id)}', this.value)"
+                class="rounded-lg border text-xs font-semibold px-2.5 py-1.5 outline-none cursor-pointer ${badgeColor}"
+              >
+                <option value="Waiting" ${b.status === 'Waiting' ? 'selected' : ''}>${escapeHtml(t.statusMap.Waiting)}</option>
+                <option value="Serving" ${b.status === 'Serving' ? 'selected' : ''}>${escapeHtml(t.statusMap.Serving)}</option>
+                <option value="Completed" ${b.status === 'Completed' ? 'selected' : ''}>${escapeHtml(t.statusMap.Completed)}</option>
+                <option value="Cancelled" ${b.status === 'Cancelled' ? 'selected' : ''}>${escapeHtml(t.statusMap.Cancelled)}</option>
+              </select>
+            </td>
+            <td class="py-3 px-4 align-top text-right whitespace-nowrap">
+              <div class="inline-flex items-center justify-end gap-1.5">
+                <button
+                  type="button"
+                  onclick="openEditRecordModal('${escapeHtml(b.id)}')"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-xs font-semibold transition cursor-pointer"
+                  title="${escapeHtml(t.editModalTitle)}"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                  <span>${escapeHtml(t.btnEditRecord)}</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="deleteBooking('${escapeHtml(b.id)}')"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                  title="Delete"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateBookingStatus(bookingId, newStatus) {
+      const t = TRANSLATIONS[currentLang];
+      const idx = bookings.findIndex(b => b.id === bookingId);
+      if (idx === -1) return;
+
+      bookings[idx].status = newStatus;
+      saveBookingsToStorage();
+
+      if (lastGeneratedBooking && lastGeneratedBooking.id === bookingId) {
+        lastGeneratedBooking.status = newStatus;
+        renderTokenSlip(lastGeneratedBooking);
+      }
+
+      renderTimeSlots();
+      renderQueueStats();
+      renderQueueTable();
+      showToast(t.toastStatusUpdated, 'success');
+    }
+
+    function deleteBooking(bookingId) {
+      const t = TRANSLATIONS[currentLang];
+      bookings = bookings.filter(b => b.id !== bookingId);
+      saveBookingsToStorage();
+
+      if (lastGeneratedBooking && lastGeneratedBooking.id === bookingId) {
+        lastGeneratedBooking = null;
+        renderTokenSlip(null);
+      }
+
+      renderTimeSlots();
+      populateDateFilterOptions();
+      renderQueueStats();
+      renderQueueTable();
+      showToast(t.toastDeleted, 'info');
+    }
+
+    function resetSampleData() {
+      const t = TRANSLATIONS[currentLang];
+      bookings = createSampleBookings();
+      sortBookingsChronologically();
+      saveBookingsToStorage();
+      renderTimeSlots();
+      populateDateFilterOptions();
+      renderQueueStats();
+      renderQueueTable();
+      showToast(t.toastReset, 'success');
+    }
+
+    function clearAllBookings() {
+      const t = TRANSLATIONS[currentLang];
+      bookings = [];
+      saveBookingsToStorage();
+      lastGeneratedBooking = null;
+      renderTokenSlip(null);
+      renderTimeSlots();
+      populateDateFilterOptions();
+      renderQueueStats();
+      renderQueueTable();
+      showToast(t.toastCleared, 'info');
+    }
+
+    function exportBookingsCsv() {
+      const t = TRANSLATIONS[currentLang];
+      if (!bookings.length) {
+        showToast(t.toastNoExport, 'info');
+        return;
+      }
+
+      const headers = ['Token No', 'Booking ID', 'Customer Name', 'Mobile', 'Aadhaar (Masked)', 'Service', 'Date', 'Time Slot', 'Status', 'Operator Notes'];
+      const rows = bookings.map(b => [
+        b.tokenNo,
+        b.id,
+        b.name,
+        b.phone,
+        maskAadhaarNumber(b.aadhaar),
+        getServiceLabel(b.service, 'en'),
+        b.date,
+        b.slot,
+        b.status,
+        b.notes || ''
+      ]);
+
+      const csvLines = [headers, ...rows]
+        .map(row => row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob(['\uFEFF' + csvLines], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `ld-net-point-bookings-${getTodayDateString()}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast(t.toastExported, 'success');
+    }
+
+    // =========================================================================
+    // 6. VIEW SWITCHING & BILINGUAL (BN / EN) UI SYNCHRONIZATION
+    // =========================================================================
+    function switchView(viewName) {
+      currentView = viewName;
+      const bookingSection = document.getElementById('booking-view');
+      const queueSection = document.getElementById('queue-view');
+      const navBookBtn = document.getElementById('nav-book-btn');
+      const navQueueBtn = document.getElementById('nav-queue-btn');
+
+      if (viewName === 'queue') {
+        bookingSection.classList.add('hidden');
+        queueSection.classList.remove('hidden');
+        navQueueBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer bg-brand-700 text-white shadow-xs';
+        navBookBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 transition cursor-pointer';
+        syncQueueAccessUI();
+        if (isOperatorUnlocked) {
+          populateDateFilterOptions();
+          renderQueueStats();
+          renderQueueTable();
+        }
+      } else {
+        queueSection.classList.add('hidden');
+        bookingSection.classList.remove('hidden');
+        navBookBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer bg-brand-700 text-white shadow-xs';
+        navQueueBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 transition cursor-pointer';
+        renderTimeSlots();
+      }
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'bn' ? 'en' : 'bn';
+      document.documentElement.lang = currentLang;
+      applyLanguage();
+    }
+
+    function applyLanguage() {
+      const t = TRANSLATIONS[currentLang];
+
+      document.getElementById('header-subtitle').textContent = t.centreSub;
+      document.getElementById('nav-book-btn').textContent = t.navBook;
+      document.getElementById('nav-queue-btn').textContent = t.navQueue;
+
+      document.getElementById('hero-badge').textContent = t.heroBadge;
+      document.getElementById('hero-title').textContent = t.heroTitle;
+      document.getElementById('hero-subtitle').textContent = t.heroSubtitle;
+      document.getElementById('hours-label').textContent = t.hoursLabel;
+      document.getElementById('hours-value').textContent = t.hoursValue;
+      document.getElementById('hours-bn').textContent = t.hoursBn;
+      document.getElementById('lunch-label').textContent = t.lunchLabel;
+      document.getElementById('lunch-value').textContent = t.lunchValue;
+      document.getElementById('lunch-bn').textContent = t.lunchBn;
+
+      document.getElementById('form-heading').textContent = t.formHeading;
+      document.getElementById('form-subheading').textContent = t.formSubheading;
+
+      document.getElementById('lbl-name').innerHTML = `${escapeHtml(t.lblName)} <span class="text-red-600">*</span>`;
+      document.getElementById('customer-name').placeholder = t.placeholderName;
+
+      document.getElementById('lbl-phone').innerHTML = `${escapeHtml(t.lblPhone)} <span class="text-red-600">*</span>`;
+      document.getElementById('customer-phone').placeholder = t.placeholderPhone;
+
+      document.getElementById('lbl-aadhaar').innerHTML = `${escapeHtml(t.lblAadhaar)} <span class="text-red-600">*</span>`;
+      document.getElementById('customer-aadhaar').placeholder = t.placeholderAadhaar;
+      document.getElementById('hint-aadhaar').textContent = t.hintAadhaar;
+
+      document.getElementById('lbl-service').innerHTML = `${escapeHtml(t.lblService)} <span class="text-red-600">*</span>`;
+      document.getElementById('lbl-date').innerHTML = `${escapeHtml(t.lblDate)} <span class="text-red-600">*</span>`;
+      document.getElementById('lbl-slot').innerHTML = `${escapeHtml(t.lblSlot)} <span class="text-red-600">*</span>`;
+      document.getElementById('slot-capacity-hint').textContent = t.slotHint;
+
+      document.getElementById('legend-available').textContent = t.legendAvailable;
+      document.getElementById('legend-lunch').textContent = t.legendLunch;
+      document.getElementById('legend-full').textContent = t.legendFull;
+      document.getElementById('btn-submit-label').textContent = t.btnBook;
+
+      document.getElementById('slip-heading').textContent = t.slipHeading;
+      document.getElementById('slip-subheading').textContent = t.slipSubheading;
+      document.getElementById('slip-empty-text').textContent = t.slipEmpty;
+      document.getElementById('btn-print-slip').textContent = t.btnPrintSlip;
+      document.getElementById('btn-download-slip').textContent = t.btnDownloadSlip;
+      document.getElementById('btn-copy-slip').textContent = t.btnCopySlip;
+
+      document.getElementById('queue-heading').textContent = t.queueHeading;
+      document.getElementById('queue-subheading').textContent = t.queueSubheading;
+      document.getElementById('btn-lock-label').textContent = t.btnLockQueue;
+
+      document.getElementById('pin-heading').textContent = t.pinHeading;
+      document.getElementById('pin-subheading').textContent = t.pinSubheading;
+      document.getElementById('lbl-pin').textContent = t.lblPin;
+      document.getElementById('btn-unlock-queue').textContent = t.btnUnlock;
+      document.getElementById('pin-hint').textContent = t.pinHint;
+
+      document.getElementById('stat-total-lbl').textContent = t.statTotal;
+      document.getElementById('stat-waiting-lbl').textContent = t.statWaiting;
+      document.getElementById('stat-serving-lbl').textContent = t.statServing;
+      document.getElementById('stat-completed-lbl').textContent = t.statCompleted;
+
+      document.getElementById('filter-date-lbl').textContent = t.filterDateLbl;
+      document.getElementById('filter-status-lbl').textContent = t.filterStatusLbl;
+      document.getElementById('search-lbl').textContent = t.searchLbl;
+      document.getElementById('queue-search').placeholder = t.searchPlaceholder;
+      document.getElementById('btn-export-csv').textContent = t.btnExportCsv;
+      document.getElementById('btn-reset-demo').textContent = t.btnResetDemo;
+      document.getElementById('btn-clear-all').textContent = t.btnClearAll;
+
+      document.getElementById('th-token').textContent = t.thToken;
+      document.getElementById('th-date-slot').textContent = t.thDateSlot;
+      document.getElementById('th-customer').textContent = t.thCustomer;
+      document.getElementById('th-aadhaar').textContent = t.thAadhaar;
+      document.getElementById('th-service').textContent = t.thService;
+      document.getElementById('th-status').textContent = t.thStatus;
+      document.getElementById('th-actions').textContent = t.thActions;
+
+      const statusFilterSelect = document.getElementById('filter-status');
+      if (statusFilterSelect) {
+        statusFilterSelect.options[0].textContent = t.filterAllStatus;
+        statusFilterSelect.options[1].textContent = t.statusMap.Waiting;
+        statusFilterSelect.options[2].textContent = t.statusMap.Serving;
+        statusFilterSelect.options[3].textContent = t.statusMap.Completed;
+        statusFilterSelect.options[4].textContent = t.statusMap.Cancelled;
+      }
+
+      renderTimeSlots();
+      if (lastGeneratedBooking) {
+        renderTokenSlip(lastGeneratedBooking);
+      }
+      if (isOperatorUnlocked) {
+        populateDateFilterOptions();
+        renderQueueTable();
+      }
+      const editModal = document.getElementById('edit-record-modal');
+      if (editModal && !editModal.classList.contains('hidden')) {
+        syncEditModalTranslations();
+        const bookingId = document.getElementById('edit-booking-id').value;
+        const dateVal = document.getElementById('edit-appointment-date').value;
+        const slotVal = document.getElementById('edit-time-slot').value;
+        populateEditSlotOptions(dateVal, slotVal, bookingId);
+      }
+    }
+
+    // =========================================================================
+    // 7. INITIALIZATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadBookingsFromStorage();
+      sortBookingsChronologically();
+
+      const dateInput = document.getElementById('appointment-date');
+      const todayStr = getTodayDateString();
+      dateInput.min = todayStr;
+      dateInput.max = getMaxDateString();
+      dateInput.value = todayStr;
+
+      applyLanguage();
+      renderTimeSlots();
+    });
+  </script>
+</body>
+</html>
